@@ -159,15 +159,18 @@ def phase_settled(cap=int(os.environ.get("OH_SETTLED_CAP", "1200"))):
     log("settled todo", len(todo), "of", len(wallets), "traded; known from fills", len(known))
     path = RAW / "settled.json"
     res = json.loads(path.read_text()) if path.exists() else {}
-    for i, o in enumerate(todo):
+    def one(o):
         if str(o) in res:
-            continue
+            return
         r = info({"type": "settledOutcome", "outcome": o})
         if r:
             res[str(o)] = r
-        if i % 100 == 0:
-            log("settled", i, len(todo))
+        if len(res) % 200 == 0:
+            log("settled", len(res), len(todo))
             path.write_text(json.dumps(res))
+
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(one, todo))
     path.write_text(json.dumps(res))
 
 
