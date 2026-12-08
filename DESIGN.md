@@ -78,5 +78,5 @@ node (the preregistration lock), no shadows, radius 6 or less.
 ## Voice
 
 Plain, short, honest. Null results are written as null results. Every result
-page says "paper / untested, not financial advice". No "intelligent", no
+page says "paper / untested, not financial advice". No
 "AI-powered", no em dashes, no hype words. Wallets are shown as `0x1234…abcd`.
