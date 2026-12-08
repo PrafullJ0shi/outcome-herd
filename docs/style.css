@@ -20,7 +20,7 @@ code,.mono,table,figcaption{font-family:"IBM Plex Mono",monospace}
 code{font-size:.82em}
 footer code{word-break:break-all}
 figure{margin:24px 0 32px}
-figure svg{width:100%;height:auto;display:block;max-width:640px}
+figure svg{width:100%;height:auto;display:block;max-width:520px}
 figure.wide svg{max-width:960px}
 figcaption{font-size:13px;color:var(--muted);max-width:680px;margin-top:8px;line-height:1.5}
 .tw{overflow-x:auto;margin:16px 0 8px;max-width:100%}

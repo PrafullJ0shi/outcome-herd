@@ -55,8 +55,10 @@ Two sources:
   lists both wallets of each trade. Every wallet seen is kept.
 
 For each wallet the project reads its fills with `userFills` (newest 2,000)
-and one older page with `userFillsByTime`. The public API only serves a
-wallet's 10,000 newest fills, so very active wallets only show recent days.
+and, when that page is full, one older page with `userFillsByTime`. So a very
+active wallet shows at most about 4,000 fills, which can be only recent days.
+190 of the 302 wallets hit that cap. (The API itself serves only a wallet's
+10,000 newest fills.)
 
 ## 3. From fills to bets
 
@@ -199,8 +201,12 @@ Baselines:
   sample leans to wallets active now. Herd wallets are found through current
   outcome balances, so herd wallets that traded outcomes earlier and stopped
   are missed.
-- **History depth.** The API serves only each wallet's newest 10,000 fills.
-  For busy bots that is days, not months.
+- **History depth.** The collector reads at most two pages (about 4,000 fills)
+  per wallet. For busy bots that is days or weeks, not months.
+- **Copy price look-ahead.** A bet's entry price is the volume-weighted
+  average over the whole position, but the copy is placed at the time of the
+  first fill. A real copier would see the first fill's price, not the average,
+  so the test is optimistic by an unknown amount.
 - **Results coverage.** Outcomes with no Settlement fill in the sample and
   beyond the `settledOutcome` cap are dropped. That is random with respect to
   wallet skill, but it shrinks samples.
@@ -214,3 +220,19 @@ Baselines:
   a small sample, and the interval says so.
 
 Paper / untested. Not financial advice.
+
+## 8. What the locked test found
+
+Locked values: at least 20 bets, top 10 wallets with shrunk edge above 0.005,
+3-day folds from 25 Nov to 8 Dec 2026, cost 1 cent.
+
+- 359 copies from 12 wallets. Mean result +6.74 cents per contract after cost,
+  95% interval 2.54 to 11.02. Hit rate 58.8% against a mean price of 51.0%.
+- Random wallets (1,000 draws): median -1.87 cents, 95th percentile +1.46.
+  The rule beat 100% of draws. Copying every bet: -1.32 cents (-2.33 to -0.38).
+- The success rule (interval above zero, beats 95% of placebo) is met.
+- Exploratory, after the test: one wallet supplied 38.7% of copies; without it,
+  +10.3 cents (4.5 to 15.8). Copies priced under 20 cents lost 8.7 cents.
+  Verified and good herd wallets showed median edges of -1.7 and -2.0 cents.
+
+One pass of one rule on two weeks of data. See the limits above.

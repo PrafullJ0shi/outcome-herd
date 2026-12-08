@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>outcome-herd</title><meta name="description" content="Which Hyperliquid HIP-4 outcome-market wallets bet well, and does copying them beat the price? A preregistered, blind, walk-forward test. Paper / untested, not advice.">
+<style>@font-face{font-family:"Source Serif Pro";src:url(fonts/SourceSerifPro-Regular.ttf);font-weight:400}
+@font-face{font-family:"Source Serif Pro";src:url(fonts/SourceSerifPro-Semibold.ttf);font-weight:600}
+@font-face{font-family:"Source Serif Pro";src:url(fonts/SourceSerifPro-It.ttf);font-weight:400;font-style:italic}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/IBMPlexMono-Regular.ttf);font-weight:400}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/IBMPlexMono-Medium.ttf);font-weight:500}
+:root{--paper:#F7F4EE;--ink:#1A1712;--muted:#5E584D;--rule:rgba(26,23,18,.16);--accent:#C45C26}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:18px/1.55 "Source Serif Pro",Georgia,serif;-webkit-text-size-adjust:100%}
+body{margin:0}
+main{max-width:960px;margin:0 auto;padding:64px 24px 64px}
+header{margin-bottom:32px}
+h1{font-size:40px;line-height:1.1;font-weight:600;margin:0 0 16px}
+.rule{width:64px;height:4px;background:var(--accent)}
+h2{font-size:24px;line-height:1.25;font-weight:600;margin:64px 0 16px;border-top:1px solid var(--rule);padding-top:24px}
+p,ul,ol{max-width:680px;margin:0 0 16px}
+li{margin-bottom:8px}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+code,.mono,table,figcaption{font-family:"IBM Plex Mono",monospace}
+code{font-size:.82em}
+footer code{word-break:break-all}
+figure{margin:24px 0 32px}
+figure svg{width:100%;height:auto;display:block;max-width:520px}
+figure.wide svg{max-width:960px}
+figcaption{font-size:13px;color:var(--muted);max-width:680px;margin-top:8px;line-height:1.5}
+.tw{overflow-x:auto;margin:16px 0 8px;max-width:100%}
+table{border-collapse:collapse;font-size:13px;min-width:100%}
+th,td{padding:4px 12px 4px 0;text-align:right;white-space:nowrap;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--muted);border-bottom:1px solid var(--ink)}
+.note{font-size:15px;color:var(--muted)}
+footer{margin-top:64px;border-top:1px solid var(--rule);padding-top:16px;font-size:13px;color:var(--muted)}
+footer p{max-width:680px}
+@media(max-width:600px){html{font-size:17px}main{padding:32px 16px}h1{font-size:32px}}
+</style></head><body><main>
+<header><h1>outcome-herd</h1><div class="rule"></div></header>
+
+<p>Some wallets on Hyperliquid's HIP-4 outcome markets look skilled. This project asks whether that skill carries forward. It scores each wallet against settled results with shrinkage, locks a copy rule with a SHA-256 hash, and then follows the best wallets blind, one fold at a time, against the market price. Result: in the locked test window, copying the top ten wallets won <strong>6.7 cents per 1-dollar contract</strong> after a 1-cent cost (95% interval 2.5 to 11.0, 359 copies, 12 wallets, five 3-day folds). Random wallets drawn from the same pool had a median of &minus;1.9 cents; the rule beat all 1,000 draws. That is a pass on the rule we wrote down. Read the limits before believing it: the sample is small, and the copy price is optimistic.</p>
+<p class="note">Paper / untested. Not financial advice. The numbers below are in cents won per 1-dollar contract (a contract pays 1 if its side wins, so a price is a probability).</p>
+
+<h2>How it works</h2>
+<figure class="wide"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 352" role="img" aria-labelledby="dg-t dg-d">
+<title id="dg-t">How outcome-herd works</title>
+<desc id="dg-d">Wallets lead to fills, fills and settled results become bets, bets are scored, the copy rule is locked with a hash, then a blind walk-forward copy test produces the report.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5E584D"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C45C26"/></marker></defs>
+<rect fill="#F7F4EE"/>
+<line x1="216" y1="176" x2="264" y2="176" stroke="#5E584D" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="456" y1="176" x2="504" y2="176" stroke="#5E584D" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="600" y1="88" x2="600" y2="144" stroke="#5E584D" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="696" y1="176" x2="744" y2="176" stroke="#5E584D" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="840" y1="208" x2="840" y2="264" stroke="#5E584D" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="744" y1="296" x2="696" y2="296" stroke="#C45C26" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+<line x1="504" y1="296" x2="456" y2="296" stroke="#5E584D" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="504" y="24" width="192" height="64" rx="6" fill="#F7F4EE"/>
+<rect x="504" y="24" width="192" height="64" rx="6" fill="rgba(26,23,18,0.05)" stroke="#5E584D" stroke-width="1.25"/>
+<text x="520" y="52" font-family="Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="#1A1712">Results</text>
+<text x="520" y="72" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E584D">settledOutcome replies</text>
+<rect x="24" y="144" width="192" height="64" rx="6" fill="#F7F4EE"/>
+<rect x="24" y="144" width="192" height="64" rx="6" fill="rgba(94,88,77,0.10)" stroke="#5E584D" stroke-width="1.25"/>
+<text x="40" y="172" font-family="Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="#1A1712">Wallets</text>
+<text x="40" y="192" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E584D">herd + outcome traders</text>
+<rect x="264" y="144" width="192" height="64" rx="6" fill="#F7F4EE"/>
+<rect x="264" y="144" width="192" height="64" rx="6" fill="#FFFFFF" stroke="#1A1712" stroke-width="1.25"/>
+<text x="280" y="172" font-family="Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="#1A1712">Fills</text>
+<text x="280" y="192" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E584D">userFills, read-only</text>
+<rect x="504" y="144" width="192" height="64" rx="6" fill="#F7F4EE"/>
+<rect x="504" y="144" width="192" height="64" rx="6" fill="#FFFFFF" stroke="#1A1712" stroke-width="1.25"/>
+<text x="520" y="172" font-family="Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="#1A1712">Bets</text>
+<text x="520" y="192" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E584D">wallet x outcome</text>
+<rect x="744" y="144" width="192" height="64" rx="6" fill="#F7F4EE"/>
+<rect x="744" y="144" width="192" height="64" rx="6" fill="#FFFFFF" stroke="#1A1712" stroke-width="1.25"/>
+<text x="760" y="172" font-family="Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="#1A1712">Score</text>
+<text x="760" y="192" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E584D">edge, Brier, shrinkage</text>
+<rect x="744" y="264" width="192" height="64" rx="6" fill="#F7F4EE"/>
+<rect x="744" y="264" width="192" height="64" rx="6" fill="#F6E4D8" stroke="#C45C26" stroke-width="1.25"/>
+<text x="760" y="292" font-family="Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="#1A1712">Preregistration</text>
+<text x="760" y="312" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E584D">SHA-256 before test</text>
+<rect x="504" y="264" width="192" height="64" rx="6" fill="#F7F4EE"/>
+<rect x="504" y="264" width="192" height="64" rx="6" fill="#FFFFFF" stroke="#1A1712" stroke-width="1.25"/>
+<text x="520" y="292" font-family="Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="#1A1712">Copy test</text>
+<text x="520" y="312" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E584D">walk-forward, costs</text>
+<rect x="264" y="264" width="192" height="64" rx="6" fill="#F7F4EE"/>
+<rect x="264" y="264" width="192" height="64" rx="6" fill="#FFFFFF" stroke="#1A1712" stroke-width="1.25"/>
+<text x="280" y="292" font-family="Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="#1A1712">Report</text>
+<text x="280" y="312" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5E584D">95% CI, nulls kept</text>
+</svg><figcaption>Eight steps. The accent marks the lock: the rule is hashed before the test period is scored, and the runner refuses to start if the hash changes.</figcaption></figure>
+<p>Every step, formula and limit is written out in <a href="https://github.com/PrafullJ0shi/outcome-herd/blob/main/METHOD.md">METHOD.md</a>. In short: a <em>bet</em> is one wallet on one outcome, so a bot that sends 400 fills into one market counts once. A bet's edge is what the side paid minus the price paid for it. Edges are shrunk toward zero according to how noisy each wallet's record is, so a lucky 6-bet wallet cannot top the board.</p>
+
+<h2>What was collected</h2>
+<ul>
+<li><strong>Results.</strong> Outcome ids run up to 63,811. A random sample of 300 ids found 298 settled and a Yes share of 45.0%. The wallets traded 12,964 outcomes whose results we hold.</li>
+<li><strong>Wallets.</strong> 302 wallets with outcome fills: 257 found from recent trades on open outcomes, 55 from the herd cohort (15 are in both lists).</li>
+<li><strong>Herd cohort.</strong> We checked the outcome balances of all 8,954 verified and good wallets from <a href="https://github.com/PrafullJ0shi/herd-of-top-traders">herd-of-top-traders</a>. Only 55 (0.6%) held any outcome shares.</li>
+<li><strong>Bets.</strong> 19,346 bets by 212 wallets; 115 wallets have at least 20 bets. For each wallet we read the newest fills the public API gives (up to two pages, about 4,000 fills). 190 of the 302 wallets hit that cap, so for busy wallets we hold recent weeks only.</li>
+</ul>
+
+<h2>Calibration</h2>
+<figure><svg viewBox="0 0 460 380" role="img" aria-labelledby="c1t c1d"><title id="c1t">Calibration of outcome bets</title><desc id="c1d">Share of bets that won against the price paid, in ten bins, with 95% intervals.</desc><line x1="48" x2="448" y1="336.0" y2="336.0" stroke="#1A1712" stroke-opacity=".12"/><text x="40" y="340.0" text-anchor="end" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">0%</text><text x="48.0" y="354" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">0¢</text><line x1="48" x2="448" y1="256.0" y2="256.0" stroke="#1A1712" stroke-opacity=".12"/><text x="40" y="260.0" text-anchor="end" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">25%</text><text x="148.0" y="354" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">25¢</text><line x1="48" x2="448" y1="176.0" y2="176.0" stroke="#1A1712" stroke-opacity=".12"/><text x="40" y="180.0" text-anchor="end" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">50%</text><text x="248.0" y="354" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">50¢</text><line x1="48" x2="448" y1="96.0" y2="96.0" stroke="#1A1712" stroke-opacity=".12"/><text x="40" y="100.0" text-anchor="end" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">75%</text><text x="348.0" y="354" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">75¢</text><line x1="48" x2="448" y1="16.0" y2="16.0" stroke="#1A1712" stroke-opacity=".12"/><text x="40" y="20.0" text-anchor="end" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">100%</text><text x="448.0" y="354" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">100¢</text><line x1="48" y1="336" x2="448" y2="16" stroke="#1A1712" stroke-dasharray="4 4" stroke-width="1"/><text x="296" y="170" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D" transform="rotate(-38 296 170)">won as often as priced</text><line x1="48.9" x2="48.9" y1="332.0" y2="329.2" stroke="#1A1712" stroke-width="1"/><circle cx="48.9" cy="330.6" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="104.9" x2="104.9" y1="301.3" y2="289.1" stroke="#1A1712" stroke-width="1"/><circle cx="104.9" cy="295.2" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="144.7" x2="144.7" y1="269.3" y2="257.4" stroke="#1A1712" stroke-width="1"/><circle cx="144.7" cy="263.4" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="183.8" x2="183.8" y1="241.8" y2="225.8" stroke="#1A1712" stroke-width="1"/><circle cx="183.8" cy="233.8" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="225.0" x2="225.0" y1="198.8" y2="183.4" stroke="#1A1712" stroke-width="1"/><circle cx="225.0" cy="191.1" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="262.5" x2="262.5" y1="165.5" y2="151.6" stroke="#1A1712" stroke-width="1"/><circle cx="262.5" cy="158.6" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="304.4" x2="304.4" y1="129.0" y2="115.8" stroke="#1A1712" stroke-width="1"/><circle cx="304.4" cy="122.4" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="343.2" x2="343.2" y1="89.3" y2="78.2" stroke="#1A1712" stroke-width="1"/><circle cx="343.2" cy="83.8" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="382.0" x2="382.0" y1="67.1" y2="54.9" stroke="#1A1712" stroke-width="1"/><circle cx="382.0" cy="61.0" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="434.5" x2="434.5" y1="42.0" y2="35.5" stroke="#1A1712" stroke-width="1"/><circle cx="434.5" cy="38.7" r="3.5" fill="#F7F4EE" stroke="#1A1712" stroke-width="1.25"/><line x1="56.7" x2="56.7" y1="332.3" y2="329.5" stroke="#C45C26" stroke-width="1"/><circle cx="56.7" cy="330.9" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><line x1="113.0" x2="113.0" y1="299.6" y2="286.8" stroke="#C45C26" stroke-width="1"/><circle cx="113.0" cy="293.2" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><line x1="152.7" x2="152.7" y1="269.3" y2="257.2" stroke="#C45C26" stroke-width="1"/><circle cx="152.7" cy="263.3" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><line x1="191.7" x2="191.7" y1="242.5" y2="226.2" stroke="#C45C26" stroke-width="1"/><circle cx="191.7" cy="234.4" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><line x1="233.1" x2="233.1" y1="199.0" y2="183.3" stroke="#C45C26" stroke-width="1"/><circle cx="233.1" cy="191.2" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><line x1="270.5" x2="270.5" y1="166.5" y2="152.4" stroke="#C45C26" stroke-width="1"/><circle cx="270.5" cy="159.5" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><line x1="312.4" x2="312.4" y1="129.9" y2="116.4" stroke="#C45C26" stroke-width="1"/><circle cx="312.4" cy="123.1" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><line x1="351.1" x2="351.1" y1="89.4" y2="78.1" stroke="#C45C26" stroke-width="1"/><circle cx="351.1" cy="83.8" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><line x1="390.0" x2="390.0" y1="67.4" y2="54.8" stroke="#C45C26" stroke-width="1"/><circle cx="390.0" cy="61.1" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><line x1="442.6" x2="442.6" y1="42.2" y2="35.6" stroke="#C45C26" stroke-width="1"/><circle cx="442.6" cy="38.9" r="3.5" fill="#C45C26" stroke="#C45C26" stroke-width="1.25"/><text x="56" y="30" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#1A1712">○ every bet, n=19346</text><text x="56" y="46" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#C45C26">● wallets with ≥20 bets, n=18669</text><text x="248.0" y="374" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">price paid for the side bet on</text></svg><figcaption>Every bet in the sample, by price paid, over 19,346 bets. Points above the dashed line won more often than they were priced. Intervals are 95% (normal approximation). Bets at 90 to 100 cents won 92.9% of the time against a mean price of 97.6 cents: expensive favourites lost money on average.</figcaption></figure>
+
+<h2>Who bets well</h2>
+<p>The spread of true skill between wallets is small but real: the estimated variance is 0.0033, a standard deviation of about 5.8 cents. The board is in-sample, so it describes the past and proves nothing by itself. Shrunk edge is what ranks it.</p>
+<div class="tw"><table class=""><thead><tr><th>wallet</th><th>tier</th><th>bets</th><th>edge ¢</th><th>z</th><th>shrunk ¢</th><th>Brier skill</th><th>Brier mkt</th><th>logloss mkt</th><th>logloss wallet</th><th>won</th></tr></thead><tbody><tr><td>0x56f7…9e94</td><td>discovered</td><td>62</td><td>+29.88</td><td>5.0</td><td>+14.54</td><td>+0.285</td><td>0.222</td><td>0.629</td><td>0.480</td><td>85%</td></tr><tr><td>0x5651…efb3</td><td>discovered</td><td>497</td><td>+12.75</td><td>6.4</td><td>+11.38</td><td>+0.112</td><td>0.139</td><td>0.456</td><td>0.408</td><td>85%</td></tr><tr><td>0xc8b5…cd85</td><td>good</td><td>64</td><td>+14.17</td><td>2.7</td><td>+7.72</td><td>+0.048</td><td>0.249</td><td>0.702</td><td>0.668</td><td>41%</td></tr><tr><td>0x728e…1469</td><td>discovered</td><td>29</td><td>+20.09</td><td>2.4</td><td>+6.55</td><td>+0.109</td><td>0.172</td><td>0.509</td><td>0.468</td><td>72%</td></tr><tr><td>0x78ce…86ce</td><td>discovered</td><td>24</td><td>+10.43</td><td>2.2</td><td>+6.18</td><td>+0.039</td><td>0.115</td><td>0.458</td><td>0.371</td><td>54%</td></tr><tr><td>0x46f1…9e62</td><td>discovered</td><td>84</td><td>+9.47</td><td>2.1</td><td>+5.78</td><td>+0.045</td><td>0.129</td><td>0.417</td><td>0.403</td><td>60%</td></tr><tr><td>0xba64…34c5</td><td>discovered</td><td>147</td><td>+7.30</td><td>2.3</td><td>+5.59</td><td>+0.032</td><td>0.123</td><td>0.391</td><td>0.384</td><td>73%</td></tr><tr><td>0x2ac7…2b80</td><td>discovered</td><td>193</td><td>+7.17</td><td>2.3</td><td>+5.57</td><td>+0.028</td><td>0.136</td><td>0.434</td><td>0.424</td><td>61%</td></tr><tr><td>0xa4a4…3d53</td><td>verified</td><td>54</td><td>+10.81</td><td>1.9</td><td>+5.46</td><td>+0.044</td><td>0.142</td><td>0.454</td><td>0.444</td><td>83%</td></tr><tr><td>0x91e7…5efe</td><td>discovered</td><td>72</td><td>+9.86</td><td>1.9</td><td>+5.39</td><td>+0.019</td><td>0.229</td><td>0.644</td><td>0.635</td><td>57%</td></tr><tr><td>0xa6fa…4f8a</td><td>discovered</td><td>70</td><td>+9.24</td><td>1.8</td><td>+5.10</td><td>+0.035</td><td>0.135</td><td>0.452</td><td>0.434</td><td>64%</td></tr><tr><td>0x683e…0f47</td><td>discovered</td><td>27</td><td>+7.30</td><td>1.7</td><td>+4.74</td><td>+0.189</td><td>0.024</td><td>0.093</td><td>0.070</td><td>100%</td></tr><tr><td>0x35a0…778d</td><td>good</td><td>64</td><td>+8.66</td><td>1.6</td><td>+4.65</td><td>+0.009</td><td>0.245</td><td>0.707</td><td>0.738</td><td>55%</td></tr><tr><td>0x9522…1f32</td><td>discovered</td><td>67</td><td>+8.54</td><td>1.6</td><td>+4.49</td><td>+0.014</td><td>0.191</td><td>0.554</td><td>0.546</td><td>67%</td></tr><tr><td>0x0ce0…339d</td><td>good</td><td>48</td><td>+9.13</td><td>1.5</td><td>+4.42</td><td>+0.029</td><td>0.129</td><td>0.401</td><td>0.397</td><td>58%</td></tr></tbody></table></div>
+<p class="note">Edge and shrunk edge in cents per contract. Brier skill is 1 minus Brier(wallet) divided by Brier(market), with leave-one-out skill. Market Brier and log loss use the price paid.</p>
+
+<h2>The copy test</h2>
+<figure><svg viewBox="0 0 460 204" role="img" aria-labelledby="c2t c2d"><title id="c2t">Mean result per copy</title><desc id="c2d">Mean cents won per 1-dollar contract after a 1-cent cost, with 95% intervals.</desc><line x1="190.4" x2="190.4" y1="16" y2="164" stroke="#1A1712" stroke-width="1"/><text x="148.2" y="180" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">-2</text><text x="190.4" y="180" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">+0</text><text x="232.6" y="180" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">+2</text><text x="274.8" y="180" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">+4</text><text x="317.0" y="180" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">+6</text><text x="359.2" y="180" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">+8</text><text x="401.5" y="180" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">+10</text><text x="443.7" y="180" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">+12</text><text x="108" y="50.0" text-anchor="end" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#1A1712">Follow top 10</text><line x1="243.9" x2="422.9" y1="46.0" y2="46.0" stroke="#C45C26" stroke-width="1.5"/><circle cx="332.6" cy="46.0" r="4.5" fill="#C45C26"/><text x="108" y="94.0" text-anchor="end" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#1A1712">Copy all bets</text><line x1="141.1" x2="182.4" y1="90.0" y2="90.0" stroke="#1A1712" stroke-width="1.5"/><circle cx="162.4" cy="90.0" r="4.5" fill="#1A1712"/><text x="108" y="138.0" text-anchor="end" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#1A1712">Random wallets</text><line x1="150.9" x2="221.1" y1="134.0" y2="134.0" stroke="#1A1712" stroke-width="1.5"/><circle cx="150.9" cy="134.0" r="4.5" fill="#1A1712"/><text x="282" y="200" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px" fill="#5E584D">cents won per 1-dollar contract, after cost</text></svg><figcaption>Locked rule, 25 Nov to 8 Dec 2026, cost 1 cent. Dot is the mean per copy; line is the 95% interval (cluster bootstrap by outcome). The Random wallets line runs from the median to the 95th percentile of 1,000 random draws (&minus;1.9 to +1.5), not a confidence interval. Copying every bet by every wallet in the sample lost 1.3 cents (n = 6,450).</figcaption></figure>
+<ul>
+<li>359 copies, hit rate 58.8% against a mean price of 51.0%. Brier 0.1674 against the market's 0.1754, a skill score of 4.6%.</li>
+<li>Cost sensitivity: 7.7 cents at zero cost, 7.2 at half a cent, 6.7 at one, 5.8 at two, 4.8 at three.</li>
+<li>Placebo: the median random draw was &minus;1.9 cents and the 95th percentile +1.5 cents. The rule beat all 1,000.</li>
+</ul>
+<div class="tw"><table class=""><thead><tr><th>fold (UTC)</th><th>train bets</th><th>eligible</th><th>picked</th><th>copies</th><th>edge, ¢</th></tr></thead><tbody><tr><td>25 Nov to 28 Nov</td><td>12373</td><td>81</td><td>10</td><td>38</td><td>+19.93</td></tr><tr><td>28 Nov to 01 Dec</td><td>13452</td><td>83</td><td>10</td><td>77</td><td>+7.56</td></tr><tr><td>01 Dec to 04 Dec</td><td>14990</td><td>91</td><td>10</td><td>93</td><td>+7.33</td></tr><tr><td>04 Dec to 07 Dec</td><td>16338</td><td>99</td><td>10</td><td>140</td><td>+2.26</td></tr><tr><td>07 Dec to 08 Dec</td><td>18204</td><td>107</td><td>10</td><td>11</td><td>+7.43</td></tr></tbody></table></div>
+<p class="note">Edge falls from 19.9 cents in the first fold to 2.3 in the fourth, which has the most copies (140). Fold results are noisy.</p>
+
+<h2>How fragile is it?</h2>
+<p>These checks were run after the locked test. They are exploratory and cannot change the verdict.</p>
+<ul>
+<li><strong>Concentration.</strong> Twelve wallets were copied; eight made money. One wallet (0xd053…b0b3) supplied 139 of the 359 copies (38.7%). Without it the result is 220 copies, +10.3 cents (4.5 to 15.8); re-running the whole rule with that wallet removed gives +10.9 (5.5 to 15.9). So it is not carried by one wallet.</li>
+<li><strong>Price band.</strong> Copies priced under 20 cents lost 8.7 cents (n = 56, hit rate 5.4%). Copies from 20 to 50 cents won 14.3 (n = 116); 50 to 80 cents won 7.8 (n = 161); above 80 cents lost 0.5 (n = 26). The gain sits in the middle of the price range.</li>
+</ul>
+
+<h2>The herd cohort</h2>
+<p>The wallets that earn money on perpetuals did not show outcome skill. Among wallets with at least 20 bets, the 5 verified herd wallets had a median edge of &minus;1.7 cents and the 15 good-tier wallets &minus;2.0 cents. The 95 other wallets found from trades had a median of +0.1 cents, and 11 of them had a z-score above 2 against 0 verified and 1 good. In the test, 21 of the 359 copies came from verified wallets (+14.0 cents, interval &minus;0.8 to 27.4, too few to say anything). The skill that was copyable here came mostly from wallets that trade outcomes and nothing else we know of.</p>
+
+<h2>What is new here</h2>
+<p><a href="https://usehyperodds.com/results/calibration">HyperOdds</a> publishes a market-level calibration page: last price before cutoff against result, over the past seven days, with no wallet named. It shows whether prices are calibrated. <a href="https://github.com/PrafullJ0shi/citefirst">citefirst</a> is an evidence agent for Delphi markets and does not score traders. outcome-herd adds the wallet axis: who beats the price, whether shrinkage leaves anyone standing, and whether following them pays when the rule is fixed first. 0xArchive's published Brier score of 0.041 for daily crypto outcomes is a market-level number too, and measures something different.</p>
+
+<h2>Limits</h2>
+<ul>
+<li><strong>Copy price.</strong> A copy buys at the wallet's volume-weighted average price over its whole position, plus one cent. A real copier sees the first fill, not the average, and may meet a thinner book. This likely flatters the result. The cost grid shows how the edge shrinks, but not what a late copier would actually pay.</li>
+<li><strong>Small sample.</strong> Two weeks, five folds, 12 wallets copied, 359 copies. The interval is wide.</li>
+<li><strong>Sample selection.</strong> Outcome wallets were found from recent trades, so the sample leans toward wallets that are active now. 190 wallets hit the two-page fill cap, so their older bets are missing.</li>
+<li><strong>Takers.</strong> The top wallets cross the book nearly every time (taker share near 1.0), so they are copyable in principle, but their edge may come from fast reaction to prices that a copier cannot match.</li>
+<li><strong>One test.</strong> A pass here is one preregistered result, not a strategy. Re-run it on new data before you act on it.</li>
+</ul>
+
+<footer><p>Paper / untested. Not financial advice. Read-only: this project never places, changes or cancels an order. Data: Hyperliquid public info API, collected 2026-12-08. Preregistration hash <code>589fe126294ac6386eedb53b2b3069fb7dcec0cf13f69ab42e34131c3750931a</code>.</p>
+<p><a href="https://github.com/PrafullJ0shi/outcome-herd">Source</a> · <a href="https://github.com/PrafullJ0shi/outcome-herd/blob/main/METHOD.md">Method</a> · <a href="results.json">results.json</a></p></footer>
+</main></body></html>

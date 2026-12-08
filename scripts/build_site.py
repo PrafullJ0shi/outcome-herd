@@ -1,10 +1,10 @@
-"""Build site/index.html from results.json. Charts are plain SVG written here; the text comes from site/text.json."""
+"""Build docs/index.html from results.json. Charts are plain SVG written here; the text comes from docs/text.json."""
 import json, html
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 R = json.loads((ROOT / "results.json").read_text())
-T = json.loads((ROOT / "site" / "text.json").read_text())
+T = json.loads((ROOT / "docs" / "text.json").read_text())
 INK, MUTED, ACCENT, PAPER = "#1A1712", "#5E584D", "#C45C26", "#F7F4EE"
 FS = "font-family:'IBM Plex Mono',monospace;font-size:11px"
 
@@ -22,7 +22,7 @@ def cents(x, d=2):
 
 
 def calib_svg():
-    W, H, L, B, Tp, Rt = 560, 400, 56, 48, 16, 16
+    W, H, L, B, Tp, Rt = 460, 380, 48, 44, 16, 12
     pw, ph = W - L - Rt, H - B - Tp
     X = lambda v: L + v * pw
     Y = lambda v: Tp + (1 - v) * ph
@@ -52,14 +52,14 @@ def interval_svg():
     ov = R["test"]["overall"]
     rows = []
     if ov.get("n"):
-        rows.append(("Follow top wallets", ov["mean_edge"], ov["ci95"], True))
+        rows.append(("Follow top 10", ov["mean_edge"], ov["ci95"], True))
     ev = ov.get("everyone") or {}
     if ev.get("n"):
-        rows.append(("Copy every bet", ev["mean_edge"], ev["ci95"], False))
+        rows.append(("Copy all bets", ev["mean_edge"], ev["ci95"], False))
     pl = ov.get("placebo") or {}
     if pl.get("median") is not None:
-        rows.append(("Random wallets (median, 95th pct)", pl["median"], (pl["median"], pl["p95"]), False))
-    W, rh, L, Rt, Tp = 640, 44, 220, 24, 24
+        rows.append(("Random wallets", pl["median"], (pl["median"], pl["p95"]), False))
+    W, rh, L, Rt, Tp = 460, 44, 120, 16, 24
     H = Tp + rh * len(rows) + 48
     vals = [v for r in rows for v in (r[1], r[2][0], r[2][1]) if v == v] + [0.0]
     lo, hi = min(vals) - 0.01, max(vals) + 0.01
@@ -111,10 +111,10 @@ def board():
 
 
 def build():
-    css = (ROOT / "site" / "style.css").read_text()
+    css = (ROOT / "docs" / "style.css").read_text()
     body = T["body"]
     for k, v in {"{{CALIB}}": calib_svg(), "{{INTERVAL}}": interval_svg(), "{{FOLDS}}": fold_table(), "{{BOARD}}": board(),
-                 "{{PIPELINE}}": (ROOT / "site/assets/pipeline.svg").read_text().replace('width="960" height="352" ', '')}.items():
+                 "{{PIPELINE}}": (ROOT / "docs/assets/pipeline.svg").read_text().replace('width="960" height="352" ', '')}.items():
         body = body.replace(k, v)
     page = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -125,7 +125,8 @@ def build():
 <footer><p>Paper / untested. Not financial advice. Read-only: this project never places, changes or cancels an order. Data: Hyperliquid public info API, collected {R["generated_utc"][:10]}. Preregistration hash <code>{R["prereg_sha256"]}</code>.</p>
 <p><a href="https://github.com/PrafullJ0shi/outcome-herd">Source</a> · <a href="https://github.com/PrafullJ0shi/outcome-herd/blob/main/METHOD.md">Method</a> · <a href="results.json">results.json</a></p></footer>
 </main></body></html>'''
-    (ROOT / "site" / "index.html").write_text(page)
+    (ROOT / "docs" / "index.html").write_text(page)
+    (ROOT / "docs" / "results.json").write_text((ROOT / "results.json").read_text())
     print("built", len(page))
 
 

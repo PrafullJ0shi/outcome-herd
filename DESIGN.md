@@ -33,7 +33,7 @@ Ink on paper is about 15:1. No other colours.
 
 Two families, no more.
 
-- **Source Serif Pro** (400, 600, italic) for headings and body text. Shipped as local files in `site/fonts/` (SIL OFL), so the page needs no font service.
+- **Source Serif Pro** (400, 600, italic) for headings and body text. Shipped as local files in `docs/fonts/` (SIL OFL), so the page needs no font service.
 - **IBM Plex Mono** (400, 500) for numbers in tables, code, wallet ids and chart labels.
 
 Numbers use tabular figures. Scale in px: `13 / 15 / 18 / 24 / 40`.

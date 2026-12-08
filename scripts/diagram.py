@@ -60,5 +60,5 @@ for k, (c, r, name, sub, kind) in nodes.items():
     out.append(f'<text x="{x+16}" y="{y+48}" font-family="IBM Plex Mono, monospace" font-size="11" fill="{MUTED}">{sub}</text>')
 out.append("</svg>")
 svg = "\n".join(out)
-open("site/assets/pipeline.svg", "w").write(svg)
+open("docs/assets/pipeline.svg", "w").write(svg)
 open("/workspace/outcome-herd-work/pipeline-check.html", "w").write(f"<!doctype html><html><body>{svg}</body></html>")
