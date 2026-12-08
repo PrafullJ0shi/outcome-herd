@@ -56,7 +56,7 @@ for k, (c, r, name, sub, kind) in nodes.items():
     fill, stroke, _ = style[kind]
     out.append(f'<rect x="{x}" y="{y}" width="{NW}" height="{NH}" rx="6" fill="{PAPER}"/>')
     out.append(f'<rect x="{x}" y="{y}" width="{NW}" height="{NH}" rx="6" fill="{fill}" stroke="{stroke}" stroke-width="1.25"/>')
-    out.append(f'<text x="{x+16}" y="{y+28}" font-family="Source Serif 4, Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="{INK}">{name}</text>')
+    out.append(f'<text x="{x+16}" y="{y+28}" font-family="Source Serif Pro, Georgia, serif" font-weight="600" font-size="17" fill="{INK}">{name}</text>')
     out.append(f'<text x="{x+16}" y="{y+48}" font-family="IBM Plex Mono, monospace" font-size="11" fill="{MUTED}">{sub}</text>')
 out.append("</svg>")
 svg = "\n".join(out)

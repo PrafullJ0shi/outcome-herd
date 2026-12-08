@@ -4,7 +4,8 @@ It never signs or sends an order. Every request is a POST to /info.
 Requests are cached on disk, so the script can be stopped and restarted.
 A token bucket keeps it inside a small slice of the public 1,200 weight/min cap.
 """
-import hashlib, json, os, sys, time, random
+import hashlib, json, os, sys, time, random, threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
 
@@ -22,16 +23,21 @@ def log(*a):
 S = requests.Session()
 
 
+_lock = threading.Lock()
+
+
 def _spend(w):
     global _tokens, _last
     while True:
-        now = time.time()
-        _tokens = min(BUDGET, _tokens + (now - _last) * BUDGET / 60)
-        _last = now
-        if _tokens >= w:
-            _tokens -= w
-            return
-        time.sleep((w - _tokens) * 60 / BUDGET + 0.05)
+        with _lock:
+            now = time.time()
+            _tokens = min(BUDGET, _tokens + (now - _last) * BUDGET / 60)
+            _last = now
+            if _tokens >= w:
+                _tokens -= w
+                return
+            wait = (w - _tokens) * 60 / BUDGET + 0.05
+        time.sleep(wait)
 
 
 def info(body, cache=True):
@@ -85,17 +91,25 @@ def phase_discover():
 
 
 def phase_screen(tiers):
+    """Which herd wallets hold outcome shares? Verified tier first, then good. 6 threads, shared budget."""
     holders = {}
+    path = RAW / "cohort_holders.json"
     order = sorted(tiers, key=lambda a: (tiers[a] != "verified", a))
-    for i, a in enumerate(order):
+    done = [0]
+
+    def one(a):
         st = info({"type": "spotClearinghouseState", "user": a}) or {}
         n = sum(1 for b in st.get("balances", []) if b["coin"].startswith("+"))
         if n:
             holders[a] = n
-        if i % 250 == 0:
-            log("screen", i, len(order), "holders", len(holders))
-            (RAW / "cohort_holders.json").write_text(json.dumps(holders))
-    (RAW / "cohort_holders.json").write_text(json.dumps(holders))
+        done[0] += 1
+        if done[0] % 500 == 0:
+            log("screen", done[0], len(order), "holders", len(holders))
+            path.write_text(json.dumps(holders))
+
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(one, order))
+    path.write_text(json.dumps(holders))
     return holders
 
 

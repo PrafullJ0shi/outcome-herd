@@ -33,7 +33,7 @@ Ink on paper is about 15:1. No other colours.
 
 Two families, no more.
 
-- **Source Serif 4** (400, 600, italic) for headings and body text.
+- **Source Serif Pro** (400, 600, italic) for headings and body text. Shipped as local files in `site/fonts/` (SIL OFL), so the page needs no font service.
 - **IBM Plex Mono** (400, 500) for numbers in tables, code, wallet ids and chart labels.
 
 Numbers use tabular figures. Scale in px: `13 / 15 / 18 / 24 / 40`.
@@ -48,7 +48,7 @@ Numbers use tabular figures. Scale in px: `13 / 15 / 18 / 24 / 40`.
 
 ## Hero
 
-The project name, `outcome-herd`, in Source Serif 4 600 at 40 px, a 64 x 3 px
+The project name, `outcome-herd`, in Source Serif Pro 600 at 40 px, a 64 x 4 px
 accent rule under it, and nothing else. No subtitle, no kicker. The first
 paragraph below it states the finding in plain words.
 
